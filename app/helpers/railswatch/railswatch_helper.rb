@@ -236,8 +236,8 @@ module Railswatch
         %(
         <div class="control">
           <span class="tags has-addons">
-            <span class="tag">#{key}</span>
-            <span class="tag is-info is-light">#{value}</span>
+            <span class="tag">#{ERB::Util.html_escape(key)}</span>
+            <span class="tag is-info is-light">#{ERB::Util.html_escape(value)}</span>
           </span>
         </div>)
       end.compact.join.html_safe
