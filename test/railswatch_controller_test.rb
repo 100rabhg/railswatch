@@ -191,6 +191,26 @@ class RailswatchControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test 'should escape HTML in trace and summary panel headers' do
+    key_payload = '<img src=x onerror=alert(1)>'
+    value_payload = '<script>alert(1)</script>'
+    record = dummy_event(request_id: 'xss123')
+    record.request_context = { key_payload => value_payload }
+    setup_db(record)
+
+    get '/railswatch/trace/xss123', xhr: true
+    assert_response :success
+    refute_includes response.body, key_payload
+    refute_includes response.body, value_payload
+    assert_includes response.body, '&lt;img src=x onerror=alert(1)&gt;'
+    assert_includes response.body, '&lt;script&gt;alert(1)&lt;/script&gt;'
+
+    get '/railswatch/summary', params: { controller_eq: key_payload }, xhr: true
+    assert_response :success
+    refute_includes response.body, key_payload
+    assert_includes response.body, '&lt;img src=x onerror=alert(1)&gt;'
+  end
+
   # CSV export tests
 
   test 'crashes CSV export' do
